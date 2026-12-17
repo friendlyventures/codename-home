@@ -1,6 +1,6 @@
 # Codename Home
 
-Run your own one-person archive for the Codename iPhone beta. This repository distributes Docker images and a small management script. You control the machine, the archive and when to install updates.
+Run a home for yourself, family or friends in one Docker container. Each person has their own public identity, contacts, devices and message archive. This repository distributes Docker images and a small management script for the Codename iPhone beta.
 
 ## First run
 
@@ -17,6 +17,17 @@ Run `init` once. Open the private setup link it prints on the same computer. On 
 The page shows a QR code for up to 15 minutes. Anyone with the link or QR can pair one device with your **entire archive**. Keep the terminal output private. Use **Cancel code** to invalidate an unused code immediately or `./home web` to get a fresh link. Closing the page alone leaves the code valid until expiry.
 
 If Docker runs on a remote server, use `./home pair` in your SSH session to scan directly from the terminal. For the web interface, forward the loopback port with `ssh -L 8782:127.0.0.1:8782 USER@SERVER`, run `./home web` in that session and open the printed link on your computer. Keep port 8782 bound to loopback.
+
+## Share your server with another person
+
+Home 0.6.0 and the current iPhone update support up to 32 people including the owner and pending accounts. The person who originally paired with this home is the owner. Anyone administering the server can read the archives and issue device credentials. Share a server only with people who trust its operator.
+
+1. On the owner's iPhone, open **Profile → Add person**. Keep the eight-digit code private. It works once for five minutes.
+2. On the computer running Docker, open [the setup page](http://127.0.0.1:8782/) without a pairing link and choose **Add person**. Enter the new person's name and your approval code. Choose a distinct name on this server.
+3. Have the new person tap **Scan QR code** in Codename on their iPhone, scan **their** new QR and tap **Pair this iPhone**. If they're elsewhere, choose **Copy private pairing link** and send it directly to them. They can paste it under **Enter manually**.
+4. Use **Share contact** to start chatting. Sharing a server doesn't add anyone to your contacts.
+
+The QR and link grant access to that person's account for one pairing and expire after 15 minutes. If they expire before pairing, repeat with the same name and a new approval code. Once someone has paired, this process cannot give another device access to their account. Use `./home people` to list member IDs. **`./home web` pairs a device with the owner's archive.** Keep that code to yourself.
 
 ## Add a contact
 
@@ -48,8 +59,9 @@ git pull --ff-only
 ```
 
 - `./home status` shows container health. `./home stop` and `./home start` pause and resume the home.
-- `./home devices` lists paired devices. `./home revoke DEVICE_UUID` blocks future access by a device. This cannot remove existing copies.
-- Your home key, device grants and message history live in the Docker volume `codename-home_archive`. Use encrypted storage. Stop the home before backing up the entire volume. Never use `docker compose down -v`, delete that volume, or run a second copy of your identity.
+- `./home devices` lists owner devices. `./home revoke DEVICE_UUID` blocks future access by a device. This cannot remove existing copies.
+- To manage another person's devices, use their member ID from `./home people`. Run `./home devices MEMBER_ID`, `./home pair MEMBER_ID` for a replacement phone, or `./home revoke DEVICE_UUID MEMBER_ID`. Check the member ID before showing a pairing code.
+- All home keys, device grants and message history live in the Docker volume `codename-home_archive`. Use encrypted storage. Stop the home before backing up the entire volume. Never use `docker compose down -v`, delete that volume, or run a second copy of your identity.
 - A healthy container confirms the local API responds. To verify delivery, exchange a message and a reply with an approved contact.
 
 ## Privacy and availability

@@ -89,12 +89,35 @@ case "${1:-}" in
     [ "$#" -eq 3 ] || { echo 'Use ./home add NAME PUBLIC_ID' >&2; exit 1; }
     home_cli peer --name "$2" --id "$3"
     ;;
-  id|devices) home_cli "$1" ;;
-  revoke) home_cli revoke --id "${2:?Supply the device ID}" ;;
-  web) web ;;
-  pair) home_cli pair --iroh --qr ;;
+  id) home_cli id ;;
+  people)
+    home_cli people
+    echo 'To create a separate account, open http://127.0.0.1:8782/ on this computer and choose Add person.'
+    ;;
+  pair|devices|revoke)
+    action=$1
+    shift
+    if [ "$action" = revoke ]; then
+      device=${1:?Supply the device ID}
+      shift
+    fi
+    case "$#" in
+      0) ;;
+      1) set -- --person "${1:?Supply the public member ID}" ;;
+      *) echo 'Expected at most one member ID.' >&2; exit 1 ;;
+    esac
+    case "$action" in
+      devices) home_cli devices "$@" ;;
+      revoke) home_cli revoke --id "$device" "$@" ;;
+      pair) home_cli pair --iroh --qr "$@" ;;
+    esac
+    ;;
+  web)
+    [ "$#" -eq 1 ] || { echo 'Web pairing is for the owner. Use ./home people or ./home pair MEMBER_ID.' >&2; exit 1; }
+    web
+    ;;
   start) start ;;
   stop) compose stop ;;
   status) compose ps ;;
-  *) echo 'Usage: ./home {init NAME|web|id|add NAME PUBLIC_ID|pair|devices|revoke DEVICE_ID|status|stop|start|update}' >&2; exit 1 ;;
+  *) echo 'Usage: ./home {init NAME|web|id|people|add NAME PUBLIC_ID|pair [MEMBER_ID]|devices [MEMBER_ID]|revoke DEVICE_ID [MEMBER_ID]|status|stop|start|update}' >&2; exit 1 ;;
 esac
