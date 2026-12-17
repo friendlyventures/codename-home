@@ -20,9 +20,18 @@ If Docker runs on a remote server, use `./home pair` in your SSH session to scan
 
 ## Share your server with another person
 
-Home 0.6.0 and the current iPhone update support up to 32 people including the owner and pending accounts. The person who originally paired with this home is the owner. Anyone administering the server can read the archives and issue device credentials. Share a server only with people who trust its operator.
+Home 0.7.0 and the latest iPhone app let you invite people directly from your phone. You can host up to 32 people including the owner and pending accounts. The person who originally paired with this home is the owner. Anyone administering the server can read the archives and issue device credentials. Share a server only with people who trust its operator.
 
-1. On the owner's iPhone, open **Profile → Add person**. Keep the eight-digit code private. It works once for five minutes.
+1. On the owner's iPhone, open **Profile → Add person** and enter the new person's display name.
+2. Tap **Share invitation** and choose Messages. Send the link privately to one person. Anyone with the link can claim that account.
+3. The recipient opens the link on an unpaired iPhone, checks the name and taps **Join home**. If they need to install Codename first, they need separate TestFlight access. Have them install the latest build and tap the original link again.
+4. Use **Share contact** to start chatting. People on the same server choose their own contacts.
+
+Each invitation works once for 24 hours. You can share it again or cancel it while the invitation sheet is open. If you close the sheet, the link remains active. To replace it, enter the same name again before the other person joins. Once they have joined, this flow cannot add another device to their account.
+
+### Optional QR setup
+
+1. On the owner's iPhone, open **Profile → Add person → Use the web setup page instead**. Keep the eight-digit code private. It works once for five minutes.
 2. On the computer running Docker, open [the setup page](http://127.0.0.1:8782/) without a pairing link and choose **Add person**. Enter the new person's name and your approval code. Choose a distinct name on this server.
 3. Have the new person tap **Scan QR code** in Codename on their iPhone, scan **their** new QR and tap **Pair this iPhone**. If they're elsewhere, choose **Copy private pairing link** and send it directly to them. They can paste it under **Enter manually**.
 4. Use **Share contact** to start chatting. Sharing a server doesn't add anyone to your contacts.
