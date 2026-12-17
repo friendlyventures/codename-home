@@ -57,7 +57,7 @@ web() {
   url="http://127.0.0.1:8782/#$code"
   echo 'Private pairing page · open on the Docker host within 15 minutes'
   printf '%s\n' "$url"
-  echo 'Scan the QR with your iPhone camera. Never share this link or QR.'
+  echo 'Tap Scan QR code in Codename and then Pair this iPhone. Never share this link or QR.'
   if [ -t 1 ] && [ -z "${SSH_CONNECTION:-}" ] && [ "$(uname -s)" = Darwin ]; then
     open -a "Google Chrome" "$url" 2>/dev/null || true
   fi

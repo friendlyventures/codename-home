@@ -12,9 +12,9 @@ cd codename-home
 ./home init "Your name"
 ```
 
-Run `init` once. Open the private setup link printed in the terminal on the same machine. On a Mac it opens in Chrome automatically when possible. Install Codename from your TestFlight invitation, scan the QR with your iPhone camera and tap **Pair this iPhone**. The phone only needs internet access.
+Run `init` once. Open the private setup link it prints on the same computer. On a Mac it opens in Chrome automatically when possible. Install Codename from your TestFlight invitation. In build 23 or later tap **Scan QR code**, point the phone at the page, check the home ID and tap **Pair this iPhone**. The iPhone Camera app also works. Your phone only needs internet access.
 
-The page shows a QR code for up to 15 minutes. Anyone with the link or QR can pair one device with your **entire archive**. Keep the terminal output private. Use `./home web` for a fresh link.
+The page shows a QR code for up to 15 minutes. Anyone with the link or QR can pair one device with your **entire archive**. Keep the terminal output private. Use **Cancel code** to invalidate an unused code immediately or `./home web` to get a fresh link. Closing the page alone leaves the code valid until expiry.
 
 If Docker runs on a remote server, use `./home pair` in your SSH session to scan directly from the terminal. For the web interface, forward the loopback port with `ssh -L 8782:127.0.0.1:8782 USER@SERVER`, run `./home web` in that session and open the printed link on your computer. Keep port 8782 bound to loopback.
 
@@ -23,7 +23,7 @@ If Docker runs on a remote server, use `./home pair` in your SSH session to scan
 With Codename 1.0.1 and Home 0.3.0 or later, both of you can do this on your phones.
 
 1. In Chats, tap **Share contact**. Send the invitation to one person in Messages or email. Anyone with the link can ask to connect. The first request claims it, and it expires in 24 hours.
-2. Your contact opens the link, taps **Open in Codename**, checks the name and public ID, then taps **Send request**. They can also paste the full link under **Add contact**.
+2. Your contact taps the link in Messages or email. In build 23 it opens directly in Codename. If they see the website, they can tap **Open in Codename** or install the beta and return to the original link. They check your name and public ID and tap **Send request**. They can also paste the link under **Add contact**.
 3. Open Chats and check the request. Confirm the public IDs over a channel you trust before tapping **Approve**. Names are self-chosen. **Decline** dismisses the request and consumes the invitation.
 
 Both homes need to be online together to finish the exchange. If a request expires or is declined, share a new link. The iPhone camera QR is for your own devices only. Do not send it to a contact.
