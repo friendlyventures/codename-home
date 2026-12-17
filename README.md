@@ -20,6 +20,16 @@ If Docker runs on a remote server, use `./home pair` in your SSH session to scan
 
 ## Add a contact
 
+With Codename 1.0.1 and Home 0.3.0 or later, both of you can do this on your phones.
+
+1. In Chats, tap **Share contact**. Send the invitation to one person in Messages or email. Anyone with the link can ask to connect. The first request claims it, and it expires in 24 hours.
+2. Your contact opens the link, taps **Open in Codename**, checks the name and public ID, then taps **Send request**. They can also paste the full link under **Add contact**.
+3. Open Chats and check the request. Confirm the public IDs over a channel you trust before tapping **Approve**. Names are self-chosen. **Decline** dismisses the request and consumes the invitation.
+
+Both homes need to be online together to finish the exchange. If a request expires or is declined, share a new link. The iPhone camera QR is for your own devices only. Do not send it to a contact.
+
+### Manual setup for older clients
+
 Use **Copy ID** on the setup page, **Share home ID** in your iPhone profile, or `./home id`. Send only that **public home ID** to your contact. Check each other's full IDs over a channel you already trust. Each operator must add the other ID. The name is a local label.
 
 ```sh
