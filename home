@@ -21,7 +21,8 @@ install_image() (
   trap 'rm -rf "$dir"' EXIT
   cd "$dir"
   repo=https://github.com/friendlyventures/codename-home/releases
-  download "$repo/latest/download/version" version
+  # Avoid a cached redirect to the previous tag just after a release.
+  download "$repo/latest/download/version?fetch=$(date +%s)" version
   version=$(cat version)
   echo "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || exit 1
   base=$repo/download/$version
