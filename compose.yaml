@@ -1,0 +1,26 @@
+services:
+  home:
+    image: codename-home:installed
+    pull_policy: never
+    restart: unless-stopped
+    command:
+      - serve
+      - --data
+      - /data
+      - --iroh-devices
+      - --relay
+      - https://use1-1.relay.n0.iroh.link.
+    volumes:
+      - archive:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "4", "http://127.0.0.1:8781/healthz"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+volumes:
+  archive:

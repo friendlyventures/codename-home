@@ -1,0 +1,85 @@
+#!/bin/sh
+# Run next to compose.yaml. The Docker volume survives replacements and git pulls.
+set -eu
+umask 077
+cd "$(dirname "$0")"
+compose() {
+  docker compose --project-name codename-home --file compose.yaml "$@"
+}
+
+download() {
+  curl -fsSL --retry 3 --proto '=https' --proto-redir '=https' "$1" -o "$2"
+}
+
+install_image() (
+  case "$(docker info --format '{{.OSType}}/{{.Architecture}}')" in
+    linux/x86_64|linux/amd64) arch=amd64 ;;
+    linux/aarch64|linux/arm64) arch=arm64 ;;
+    *) echo "Use Docker with Linux containers on an x86-64 or ARM64 host." >&2; exit 1 ;;
+  esac
+  dir=$(mktemp -d)
+  trap 'rm -rf "$dir"' EXIT
+  cd "$dir"
+  repo=https://github.com/friendlyventures/codename-home/releases
+  download "$repo/latest/download/version" version
+  version=$(cat version)
+  echo "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || exit 1
+  base=$repo/download/$version
+  file=home-$arch.tar.gz
+  echo "Downloading Codename Home $version ($arch)"
+  download "$base/SHA256SUMS" SHA256SUMS
+  download "$base/$file" "$file"
+  digest=$(awk -v f="$file" '$2 == f {print $1}' SHA256SUMS)
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual=$(sha256sum "$file")
+  else
+    actual=$(shasum -a 256 "$file")
+  fi
+  if [ "${actual%% *}" != "$digest" ]; then
+    echo 'Checksum mismatch. Keeping the current image.' >&2
+    exit 1
+  fi
+  docker image load --input "$file"
+  docker image tag "codename-home:$version-$arch" codename-home:installed
+)
+
+home_cli() {
+  compose exec -T home codename-home "$@" --data /data
+}
+
+start() {
+  compose up -d --wait --wait-timeout 60 --pull never
+}
+
+case "${1:-}" in
+  init)
+    [ "$#" -eq 2 ] || { echo 'Use ./home init "Your name"' >&2; exit 1; }
+    if docker volume inspect codename-home_archive >/dev/null 2>&1; then
+      echo 'Archive volume already exists. Use ./home start to resume.' >&2
+      exit 1
+    fi
+    install_image
+    compose run --rm --no-deps -T home init --data /data --name "$2"
+    start
+    echo 'Your public home ID'
+    home_cli id
+    ;;
+  update)
+    previous=$(home_cli id)
+    install_image
+    start
+    [ "$(home_cli id)" = "$previous" ] || { echo 'Unexpected identity after update.' >&2; exit 1; }
+    echo 'Home updated. Your public ID is unchanged.'
+    ;;
+  add)
+    [ "$#" -eq 3 ] || { echo 'Use ./home add NAME PUBLIC_ID' >&2; exit 1; }
+    home_cli peer --name "$2" --id "$3"
+    ;;
+  id|devices) home_cli "$1" ;;
+  revoke) home_cli revoke --id "${2:?Supply the device ID}" ;;
+  pair) home_cli pair --iroh --qr ;;
+  start) start ;;
+  stop) compose stop ;;
+  status) compose ps ;;
+  *) echo 'Usage: ./home {init NAME|id|add NAME PUBLIC_ID|pair|devices|revoke DEVICE_ID|status|stop|start|update}' >&2; exit 1 ;;
+esac
