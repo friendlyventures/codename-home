@@ -51,6 +51,18 @@ start() {
   compose up -d --wait --wait-timeout 60 --pull never
 }
 
+web() {
+  code=$(home_cli pair)
+  [ "${#code}" -eq 43 ] || { echo 'Could not generate pairing link.' >&2; exit 1; }
+  url="http://127.0.0.1:8782/#$code"
+  echo 'Private pairing page · open on the Docker host within 15 minutes'
+  printf '%s\n' "$url"
+  echo 'Scan the QR with your iPhone camera. Never share this link or QR.'
+  if [ -t 1 ] && [ -z "${SSH_CONNECTION:-}" ] && [ "$(uname -s)" = Darwin ]; then
+    open -a "Google Chrome" "$url" 2>/dev/null || true
+  fi
+}
+
 case "${1:-}" in
   init)
     [ "$#" -eq 2 ] || { echo 'Use ./home init "Your name"' >&2; exit 1; }
@@ -63,6 +75,7 @@ case "${1:-}" in
     start
     echo 'Your public home ID'
     home_cli id
+    web
     ;;
   update)
     previous=$(home_cli id)
@@ -77,9 +90,10 @@ case "${1:-}" in
     ;;
   id|devices) home_cli "$1" ;;
   revoke) home_cli revoke --id "${2:?Supply the device ID}" ;;
+  web) web ;;
   pair) home_cli pair --iroh --qr ;;
   start) start ;;
   stop) compose stop ;;
   status) compose ps ;;
-  *) echo 'Usage: ./home {init NAME|id|add NAME PUBLIC_ID|pair|devices|revoke DEVICE_ID|status|stop|start|update}' >&2; exit 1 ;;
+  *) echo 'Usage: ./home {init NAME|web|id|add NAME PUBLIC_ID|pair|devices|revoke DEVICE_ID|status|stop|start|update}' >&2; exit 1 ;;
 esac

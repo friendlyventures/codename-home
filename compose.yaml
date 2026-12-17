@@ -8,8 +8,11 @@ services:
       - --data
       - /data
       - --iroh-devices
+      - --setup-ui=0.0.0.0:8782
       - --relay
       - https://use1-1.relay.n0.iroh.link.
+    ports:
+      - "127.0.0.1:8782:8782"
     volumes:
       - archive:/data
     read_only: true
