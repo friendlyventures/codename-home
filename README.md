@@ -22,7 +22,7 @@ docker run -d --name codename-node --restart unless-stopped \
   ghcr.io/friendlyventures/codename-node:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.11.0` in place of `latest` to stay on this release.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.11.1` in place of `latest` to stay on this release.
 
 ## Join a node
 
