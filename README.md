@@ -2,25 +2,27 @@
 
 Run your own messaging node in one container. A node supports an owner and up to 31 other people, each with their own identity, passkey, contacts and message archive. Phones and nodes connect over Iroh. No VPN account, inbound internet port or separate relay container is required.
 
-Use Codename 1.0.4 or later on iPhone. The invitation page links to TestFlight. External installs depend on Apple’s beta review. After installing, tap the original invitation again.
+Use Codename 1.0.6 or later on iPhone. The invitation page links to TestFlight. External installs depend on Apple’s beta review. After installing, tap the original invitation again.
 
 ## Start with Docker Compose
 
-Save [compose.yaml](https://raw.githubusercontent.com/friendlyventures/codename-home/main/compose.yaml) in its own directory. From that directory run
+Use a fresh volume for 0.10.1. Earlier pilot volumes are incompatible.
+
+Save [compose.yaml](https://raw.githubusercontent.com/friendlyventures/codename-node/main/compose.yaml) in its own directory. From that directory run
 
 ```sh
 docker compose up -d
 ```
 
-Or run the [public image](https://github.com/orgs/friendlyventures/packages/container/package/codename-home) directly on Linux AMD64 or ARM64 with a persistent volume.
+Or run the [public image](https://github.com/orgs/friendlyventures/packages/container/package/codename-node) directly on Linux AMD64 or ARM64 with a persistent volume.
 
 ```sh
-docker run -d --name codename-home --restart unless-stopped \
-  -p 127.0.0.1:8782:8782 -v codename-home-data:/data \
-  ghcr.io/friendlyventures/codename-home:latest
+docker run -d --name codename-node --restart unless-stopped \
+  -p 127.0.0.1:8782:8782 -v codename-node-data:/data \
+  ghcr.io/friendlyventures/codename-node:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.9.1` in place of `latest` to stay on this release.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.10.1` in place of `latest` to stay on this release.
 
 ## Join a node
 
@@ -48,9 +50,9 @@ Scan the node’s QR code. Choose **I already have an account** or, if registrat
 To revoke a lost phone, list the account and device IDs and revoke the matching device. Omit `--person ACCOUNT_ID` for the owner.
 
 ```sh
-docker compose exec home codename-home people --data /data
-docker compose exec home codename-home devices --data /data --person ACCOUNT_ID
-docker compose exec home codename-home revoke --data /data --person ACCOUNT_ID --id DEVICE_ID
+docker compose exec node codename-node people --data /data
+docker compose exec node codename-node devices --data /data --person ACCOUNT_ID
+docker compose exec node codename-node revoke --data /data --person ACCOUNT_ID --id DEVICE_ID
 ```
 
 ## Update
@@ -60,7 +62,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Keep the same Compose project and volume. The identity, passkey registrations and messages live in `/data`. With Docker Run, pull the image and recreate the container using the same named volume. Version 0.9.1 keeps existing 0.8 and 0.9 archives. Installations from 0.7 or earlier require a fresh volume.
+Keep the same Compose project and volume. The identity, passkey registrations and messages live in `/data`. With Docker Run, pull the image and recreate the container using the same named volume.
 
 ## Message status
 

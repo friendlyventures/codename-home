@@ -1,6 +1,6 @@
 services:
-  home:
-    image: ghcr.io/friendlyventures/codename-home:latest
+  node:
+    image: ghcr.io/friendlyventures/codename-node:latest
     restart: unless-stopped
     environment:
       CODENAME_ALLOW_REGISTRATION: "${CODENAME_ALLOW_REGISTRATION:-true}"
