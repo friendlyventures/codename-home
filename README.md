@@ -2,7 +2,7 @@
 
 Run your own messaging node in one container. A node supports an owner and up to 31 other people, each with their own identity, passkey, contacts and message archive. Phones and nodes connect over Iroh. No VPN account, inbound internet port or separate relay container is required.
 
-Use the latest Codename app on iPhone, Android or Mac. The invitation page links to TestFlight. External installs depend on Apple’s beta review. After installing, tap the original invitation again.
+Use the latest Codename app on iPhone, Android, [Mac](https://friendlyventures.github.io/codename/) or [Windows](https://github.com/friendlyventures/codename-windows/releases/latest). The invitation page links to TestFlight. External installs depend on Apple’s beta review. After installing, tap the original invitation again.
 
 ## Start with Docker Compose
 
@@ -22,7 +22,7 @@ docker run -d --name codename-node --restart unless-stopped \
   ghcr.io/friendlyventures/codename-node:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. To pin a specific release, replace `latest` with its version, such as `0.19.0`.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. To pin a specific release, replace `latest` with its version, such as `0.20.0`.
 
 ## Join a node
 
@@ -74,9 +74,15 @@ docker compose up -d
 
 Keep the same Compose project and volume. The identity, passkey registrations and messages live in `/data`. With Docker Run, pull the image and recreate the container using the same named volume.
 
+### What changes in 0.20.0
+
+Update both your node and your apps to use automatic relay failover. Codename can switch between Iroh’s US East and US West relays without changing your node ID, invitations or setup QR. Both regions share a provider, so a wider outage can still delay delivery.
+
+If you restore a backup that predates incoming messages, two updated nodes can recover those messages and photos from the sender’s archive. Recovered history does not create new alerts. Keep your own backups. Recovery depends on the original identities, contacts and sender’s archive, and cannot reconstruct lost outgoing messages. Conflicting history pauses outgoing delivery to that contact.
+
 ## Message status
 
-**Sent** means the recipient’s node stored the message. **Delivered** means one of their devices acknowledged it. **Read** means the message appeared in their active chat.
+**Sent** means your node stored the message and will retry delivery if needed. **Delivered** means one of their devices acknowledged it. **Read** means the message appeared in their active chat.
 
 ## Notifications
 
@@ -98,4 +104,4 @@ The push gateway and Apple or Google see delivery timing and, if enabled, the un
 
 ## Trust and privacy
 
-Use test conversations. Contacts can see your profile photo, typing activity and delivery and read receipts. Node operators can read the archives on their nodes. There is no device-to-device end-to-end encryption. Protect the data volume. A passkey authenticates a person to their node and cannot restore a deleted archive. The default Iroh relay can observe endpoint IDs and traffic patterns. The Codename domain provides iPhone link handling, passkey association and the install page. Invitations carry their private code in the URL fragment. The node verifies passkeys and stores account data.
+Use test conversations. Contacts can see your profile photo, typing activity and delivery and read receipts. Node operators can read the archives on their nodes. There is no device-to-device end-to-end encryption. Protect the data volume. A passkey authenticates a person to their node and cannot restore a deleted archive. Iroh relays can observe endpoint IDs and traffic patterns. The Codename domain provides iPhone link handling, passkey association and the install page. Invitations carry their private code in the URL fragment. The node verifies passkeys and stores account data.
