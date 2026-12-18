@@ -6,7 +6,7 @@ Use Codename 1.0.6 or later on iPhone. The invitation page links to TestFlight. 
 
 ## Start with Docker Compose
 
-Use a fresh volume for 0.10.1. Earlier pilot volumes are incompatible.
+Upgrade from 0.10.x in place. Older pilots require a fresh volume.
 
 Save [compose.yaml](https://raw.githubusercontent.com/friendlyventures/codename-node/main/compose.yaml) in its own directory. From that directory run
 
@@ -22,7 +22,7 @@ docker run -d --name codename-node --restart unless-stopped \
   ghcr.io/friendlyventures/codename-node:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.10.1` in place of `latest` to stay on this release.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.11.0` in place of `latest` to stay on this release.
 
 ## Join a node
 
@@ -54,6 +54,16 @@ docker compose exec node codename-node people --data /data
 docker compose exec node codename-node devices --data /data --person ACCOUNT_ID
 docker compose exec node codename-node revoke --data /data --person ACCOUNT_ID --id DEVICE_ID
 ```
+
+## Log out or delete an account
+
+**Profile → Log out** revokes the current device and removes its local messages and drafts. Sign back in with the node QR and your passkey. If the node is unreachable, **Clear this phone only** removes the local copy and leaves the server session unconfirmed. An operator can revoke that device.
+
+**Profile → Delete account** requires an online device, typing `DELETE` and verifying the account’s passkey. The node erases that person’s archive, profile, invites and credentials, then rejects all their devices. Remove the obsolete passkey from your password manager separately. This cannot erase offline copies, backups or other people’s messages. A phone clears its local archive when it learns its session was revoked.
+
+Contacts on updated nodes see **Deleted account** and keep a read-only chat. The node retries authenticated notifications to known contacts and pending requests for up to seven days. Until acknowledged or expired, it retains the endpoint key and remaining destination IDs. A retired member endpoint stays available for at least ten minutes to reject stale sessions. A node offline for the whole period may miss the notice. A recipient keeps the retired ID to prevent reconnection.
+
+Deleting the owner keeps the node ID, setup QR, registration settings and other accounts intact. The node no longer has an owner account. Use the node QR for new members. New registrations get fresh account IDs and no automatic contact with the former owner.
 
 ## Update
 
