@@ -2,7 +2,7 @@
 
 Run your own messaging node in one container. One home supports an owner and up to 31 other people, each with their own identity, passkey, contacts and message archive. Phones and homes connect over Iroh. No VPN account, inbound internet port or separate relay container is required.
 
-This is a private iPhone beta. Install Codename 1.0.3 or later from your TestFlight invitation. A home invitation does not grant TestFlight access.
+Use Codename 1.0.4 or later on iPhone. The invitation page links to TestFlight. External installs depend on Apple’s beta review. After installing, tap the original invitation again.
 
 ## Start with Docker Compose
 
@@ -20,22 +20,26 @@ docker run -d --name codename-home --restart unless-stopped \
   ghcr.io/friendlyventures/codename-home:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.8.0` in place of `latest` to stay on this release.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.9.0` in place of `latest` to stay on this release.
 
-## Claim the home
+## Join a home
 
 1. Open [the setup page](http://127.0.0.1:8782/) on the Docker host. For a remote host, forward the port with `ssh -N -L 8782:127.0.0.1:8782 user@server` and open the page on your laptop.
-2. In Codename on your iPhone, tap **Scan QR code**. Scan the private owner QR, select **Create account**, choose your display name and save a passkey. Your phone can use cellular.
-3. Once you join, the page switches to a code for returning users. Keep access to the password manager that holds your passkey.
+2. In Codename on your iPhone, tap **Scan QR code**. Choose **Create account**, enter your name and any required registration password, then save your own passkey.
+3. Let others scan the same QR, or choose **Copy QR image** or **Copy private link** to send it privately. Each new member becomes a contact of the owner. Other members keep separate contacts and chats.
 
-**Keep port 8782 private.** Anyone who can open the setup page before the first account is created can claim the node. The owner QR expires after 15 minutes. Reloading the page replaces it. If you map another host port, keep the container port at 8782.
+The owner can also use **Profile → Invite someone** to share a one-use link that expires after 24 hours. **Cancel invitation** invalidates that link. To connect to an existing account on another node, use **Share contact** in Chats.
 
-## Invite someone
+## Registration settings
 
-- In **Profile → Invite someone**, tap **Share invitation** and choose Messages. The recipient opens the link, chooses **Create account**, enters their name and saves their own passkey. You automatically become contacts. Other accounts on the node stay separate.
-- To share an image, tap **Show web setup code** in the same menu. Enter the eight digits on the home page and select **Create invitation**. Let the recipient scan the QR, or use **Copy QR image** or **Copy private link**. Some browsers offer **Save QR image** instead.
+Registration is open by default. Keep the setup port private. Anyone with the household QR or its link can register while registration is open unless you set a password. The first person to finish registration becomes the owner. Claim your own account before sharing the QR.
 
-Send each invitation privately. Anyone who has it can use it once within 24 hours. **Cancel invitation** invalidates an unused link. Closing the sharing screen leaves it usable. If someone already runs their own node, use **Share contact** in Chats to exchange a contact request instead.
+| Docker environment variable | Effect |
+| --- | --- |
+| `CODENAME_ALLOW_REGISTRATION` | Set to `false` for recovery only. This blocks new accounts even from previously issued links. Default is `true`. |
+| `CODENAME_REGISTRATION_PASSWORD` | Optional nonempty password for new accounts, including one-use invitations. Share it separately. Leave the variable unset to skip it. |
+
+With the public Compose file, set these variables in a private `.env` beside `compose.yaml`, then run `docker compose up -d`. Docker administrators can inspect environment variables. Existing accounts keep working when settings change. The household link survives restarts and works again if you reopen registration. If it leaks, close registration or set a new password before reopening.
 
 ## Recover an account
 
@@ -56,8 +60,8 @@ docker compose pull
 docker compose up -d
 ```
 
-Keep the same Compose project and volume. The identity, passkey registrations and messages live in `/data`. With Docker Run, pull the image and recreate the container using the same named volume. Home 0.8.0 starts a new passkey-only pilot and requires an empty volume for installations from 0.7 or earlier. Old device credentials do not transfer.
+Keep the same Compose project and volume. The identity, passkey registrations and messages live in `/data`. With Docker Run, pull the image and recreate the container using the same named volume. Home 0.9.0 keeps existing 0.8.0 archives. Installations from 0.7 or earlier require a fresh volume.
 
 ## Trust and privacy
 
-Use test conversations. The operator of a home can read that home's archives. There is no device-to-device end-to-end encryption. Protect the data volume. A passkey authenticates a person to their node and cannot restore a deleted archive. The default Iroh relay can observe endpoint IDs and traffic patterns. The Codename domain provides iPhone link handling, passkey association and the install page. Invitations carry their private code in the URL fragment. The home verifies passkeys and stores account data.
+Use test conversations. Contacts can see your profile photo, typing activity and delivery and read receipts. The operator of a home can read that home's archives. There is no device-to-device end-to-end encryption. Protect the data volume. A passkey authenticates a person to their node and cannot restore a deleted archive. The default Iroh relay can observe endpoint IDs and traffic patterns. The Codename domain provides iPhone link handling, passkey association and the install page. Invitations carry their private code in the URL fragment. The home verifies passkeys and stores account data.
