@@ -22,7 +22,7 @@ docker run -d --name codename-node --restart unless-stopped \
   ghcr.io/friendlyventures/codename-node:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. To pin a specific release, replace `latest` with its version, such as `0.18.0`.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. To pin a specific release, replace `latest` with its version, such as `0.19.0`.
 
 ## Join a node
 
@@ -84,13 +84,17 @@ The stock image supports notifications on iPhone, Android and Mac starting with 
 
 1. Open **Profile → Notifications** on each device. Choose previews or generic alerts and allow notifications in system settings.
 2. Keep the app open while it verifies that this device can receive notifications. On Android, use a device with Google Play services and enable the **Messages** notification channel.
-3. To test, put the app in the background and have a contact send a new message. Keep the chat closed on your other devices. Reading a message elsewhere can cancel its pending alert.
+3. To test, put the apps in the background and have a contact send a new message. Keep the chat closed on your other devices until the alerts arrive.
+
+With **node 0.19.0 or later**, update and open each app once to sync its notification settings. Your node sends alerts to each device you enabled. Read a message on one device to clear its alert on the others. This works with icon badges off. If a device is offline or its operating system delays background updates, open the app to sync. Dismissing an alert by itself leaves the message unread.
 
 If verification fails, check the running version with `docker compose exec node codename-node --version` and confirm the node can reach the gateway. Wait 90 seconds between challenges. After three unconfirmed attempts within 15 minutes, wait for that window to end. Use **Off** in Profile to disable alerts on that device. Messaging still works without notifications.
 
 Android build 22 and later show setup issues in Profile and automatically repair missing notification routes on reconnect. On Android build 21, switch **Off** and enable notifications again to repeat verification or update to the latest Play beta.
 
-The node encrypts previews for each device. Generic alerts omit the sender and message. The push gateway and Apple or Google see delivery metadata and, if enabled, the unread count. Your device’s lock screen settings control what others can see.
+With previews on, the node encrypts the sender and message separately for each device. Updated apps can show a cached contact photo or initials. Generic alerts omit the sender and message. Your device’s lock screen settings control what others can see.
+
+The push gateway and Apple or Google see delivery timing and, if enabled, the unread count. Updated devices also receive opaque tags for the 16 most recent unread messages. The number of tags and changes to the list can reveal unread activity even with badges off. Each device uses different tags. Older alerts may disappear while their messages remain unread in Chats.
 
 ## Trust and privacy
 
