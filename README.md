@@ -2,11 +2,11 @@
 
 Run your own messaging node in one container. A node supports an owner and up to 31 other people, each with their own identity, passkey, contacts and message archive. Phones and nodes connect over Iroh. No VPN account, inbound internet port or separate relay container is required.
 
-Use Codename 1.0.6 or later on iPhone. The invitation page links to TestFlight. External installs depend on Apple’s beta review. After installing, tap the original invitation again.
+Use the latest Codename app on iPhone, Android or Mac. The invitation page links to TestFlight. External installs depend on Apple’s beta review. After installing, tap the original invitation again.
 
 ## Start with Docker Compose
 
-Upgrade from 0.10.x or 0.11.x in place. Older pilots require a fresh volume.
+Upgrade from 0.10.x or later in place. Older pilots require a fresh volume.
 
 Save [compose.yaml](https://raw.githubusercontent.com/friendlyventures/codename-node/main/compose.yaml) in its own directory. From that directory run
 
@@ -22,7 +22,7 @@ docker run -d --name codename-node --restart unless-stopped \
   ghcr.io/friendlyventures/codename-node:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.12.1` in place of `latest` to stay on this release.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. To pin a specific release, replace `latest` with its version, such as `0.18.0`.
 
 ## Join a node
 
@@ -78,11 +78,19 @@ Keep the same Compose project and volume. The identity, passkey registrations an
 
 **Sent** means the recipient’s node stored the message. **Delivered** means one of their devices acknowledged it. **Read** means the message appeared in their active chat.
 
-## Optional iPhone notifications
+## Notifications
 
-Messaging works without a push service. During the pilot, participating node operators receive an individual enrollment key. If you have one, set `CODENAME_PUSH_KEY` in your private Compose `.env` file and run `docker compose up -d`. Keep the key out of the repository. Leave it unset to disable enrollment and sending on the node.
+The stock image supports notifications on iPhone, Android and Mac starting with **node 0.18.0**. The node needs outbound HTTPS access to `codename-push.friendly-ventures.workers.dev`. No extra container, inbound port or operator setup is required.
 
-On TestFlight build 50 or later, connect to the enrolled node and choose **Profile → Notifications**. Allow notifications and stay in the app while your device verifies delivery. Each phone opts in separately. A background alert says **New message**. Apple and the gateway see device and timing information. The notification carries no name or message text. Alerts may be grouped or missed, and a queued alert can still arrive after opt-out. Opening the app syncs with the node. An alert never marks a message delivered or read.
+1. Open **Profile → Notifications** on each device. Choose previews or generic alerts and allow notifications in system settings.
+2. Keep the app open while it verifies that this device can receive notifications. On Android, use a device with Google Play services and enable the **Messages** notification channel.
+3. To test, put the app in the background and have a contact send a new message. Keep the chat closed on your other devices. Reading a message elsewhere can cancel its pending alert.
+
+If verification fails, check the running version with `docker compose exec node codename-node --version` and confirm the node can reach the gateway. Wait 90 seconds between challenges. After three unconfirmed attempts within 15 minutes, wait for that window to end. Use **Off** in Profile to disable alerts on that device. Messaging still works without notifications.
+
+Android build 22 and later show setup issues in Profile and automatically repair missing notification routes on reconnect. On Android build 21, switch **Off** and enable notifications again to repeat verification or update to the latest Play beta.
+
+The node encrypts previews for each device. Generic alerts omit the sender and message. The push gateway and Apple or Google see delivery metadata and, if enabled, the unread count. Your device’s lock screen settings control what others can see.
 
 ## Trust and privacy
 
