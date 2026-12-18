@@ -6,7 +6,7 @@ Use Codename 1.0.6 or later on iPhone. The invitation page links to TestFlight. 
 
 ## Start with Docker Compose
 
-Upgrade from 0.10.x in place. Older pilots require a fresh volume.
+Upgrade from 0.10.x or 0.11.x in place. Older pilots require a fresh volume.
 
 Save [compose.yaml](https://raw.githubusercontent.com/friendlyventures/codename-node/main/compose.yaml) in its own directory. From that directory run
 
@@ -22,7 +22,7 @@ docker run -d --name codename-node --restart unless-stopped \
   ghcr.io/friendlyventures/codename-node:latest
 ```
 
-Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.11.1` in place of `latest` to stay on this release.
+Choose one method. Each example uses its own volume. The node creates its identity automatically on an empty volume. Pin `0.12.0` in place of `latest` to stay on this release.
 
 ## Join a node
 
@@ -77,6 +77,12 @@ Keep the same Compose project and volume. The identity, passkey registrations an
 ## Message status
 
 **Sent** means the recipient’s node stored the message. **Delivered** means one of their devices acknowledged it. **Read** means the message appeared in their active chat.
+
+## Optional iPhone notifications
+
+Messaging works without a push service. During the pilot, participating node operators receive an individual enrollment key. If you have one, set `CODENAME_PUSH_KEY` in your private Compose `.env` file and run `docker compose up -d`. Keep the key out of the repository. Leave it unset to disable enrollment and sending on the node.
+
+On TestFlight build 50 or later, connect to the enrolled node and choose **Profile → Notifications**. Allow notifications and stay in the app while your device verifies delivery. Each phone opts in separately. A background alert says **New message**. Apple and the gateway see device and timing information. The notification carries no name or message text. Alerts may be grouped or missed, and a queued alert can still arrive after opt-out. Opening the app syncs with the node. An alert never marks a message delivered or read.
 
 ## Trust and privacy
 

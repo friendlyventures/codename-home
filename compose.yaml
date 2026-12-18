@@ -5,6 +5,7 @@ services:
     environment:
       CODENAME_ALLOW_REGISTRATION: "${CODENAME_ALLOW_REGISTRATION:-true}"
       CODENAME_REGISTRATION_PASSWORD:
+      CODENAME_PUSH_KEY:
     ports:
       - "127.0.0.1:8782:8782"
     volumes:
